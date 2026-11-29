@@ -51,6 +51,15 @@
   <!-- ░░ MAIN ░░ -->
   <main class="main-container">
 
+    <!-- ── AVISO DE SERVIDOR ACORDANDO ───────────────────────── -->
+    <div class="wakeup-banner" id="wakeupBanner" role="status" aria-live="polite" hidden>
+      <span class="wakeup-spinner" aria-hidden="true"></span>
+      <div class="wakeup-text">
+        <strong class="wakeup-title">Acordando o servidor… <span id="wakeupElapsed"></span></strong>
+        <span class="wakeup-sub">O backend hiberna quando fica sem uso. Isso costuma levar de 15 a 45 segundos — a página carrega sozinha assim que ele ficar pronto.</span>
+      </div>
+    </div>
+
     <!-- ── CARD DO FORMULÁRIO ────────────────────────────────── -->
     <section class="card form-card" aria-label="Formulário de predição">
       <div class="card-header">
@@ -158,6 +167,7 @@
     <div class="error-toast" id="errorToast" role="alert" hidden>
       <span class="error-icon">⚠️</span>
       <span id="errorMsg">Erro ao conectar com a API.</span>
+      <button type="button" class="retry-btn" id="retryBtn" hidden>Tentar novamente</button>
     </div>
 
     <!-- ── CARD DE MÉTRICAS DO MODELO ────────────────────────────── -->

@@ -177,6 +177,29 @@ body {
   50%       { opacity: 0.5; transform: scale(0.75); }
 }
 
+.model-pill--waking {
+  background: rgba(253, 185, 19, 0.12);
+  border-color: rgba(253, 185, 19, 0.35);
+  color: #fcd34d;
+}
+
+.model-pill--waking .pill-dot {
+  background: var(--amarelo);
+  box-shadow: 0 0 6px var(--amarelo);
+}
+
+.model-pill--offline {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+.model-pill--offline .pill-dot {
+  background: #f87171;
+  box-shadow: 0 0 6px #f87171;
+  animation: none;
+}
+
 /* ─── 6. HERO ────────────────────────────────────────────────── */
 .hero {
   position: relative;
@@ -690,10 +713,68 @@ select option { background: #0d1f4a; color: var(--text-primary); }
   color: var(--amarelo);
 }
 
-/* ─── 14. ERROR TOAST ────────────────────────────────────────── */
+/* ─── 14. WAKEUP BANNER & ERROR TOAST ─────────────────────────── */
+.wakeup-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: rgba(253, 185, 19, 0.08);
+  border: 1px solid rgba(253, 185, 19, 0.32);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: slide-up 0.35s ease both;
+  position: relative;
+  z-index: 1;
+}
+
+.wakeup-spinner {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 2.5px solid rgba(253, 185, 19, 0.25);
+  border-top-color: var(--amarelo);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wakeup-spinner {
+    animation: none;
+    border-color: var(--amarelo);
+    opacity: 0.75;
+  }
+}
+
+.wakeup-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wakeup-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+#wakeupElapsed {
+  font-weight: 500;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.wakeup-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
 .error-toast {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.65rem;
   background: rgba(200,30,30,0.15);
   border: 1.5px solid rgba(255,80,80,0.35);
@@ -708,6 +789,24 @@ select option { background: #0d1f4a; color: var(--text-primary); }
 }
 
 .error-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+.retry-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(252, 165, 165, 0.4);
+  color: #fecaca;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.retry-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
 
 /* ─── 15. PERFORMANCE CARD ───────────────────────────────────── */
 .perf-card {

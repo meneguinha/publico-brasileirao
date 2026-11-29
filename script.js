@@ -22,11 +22,15 @@ const dataEl      = document.getElementById("data");
 const horaEl      = document.getElementById("hora");
 const estadioEl   = document.getElementById("estadio");
 const rodadaEl    = document.getElementById("rodada");
-const modelInfoEl = document.getElementById("modelInfo");
-const submitBtn   = document.getElementById("submitBtn");
-const resultCard  = document.getElementById("resultCard");
-const errorToast  = document.getElementById("errorToast");
-const errorMsgEl  = document.getElementById("errorMsg");
+const modelInfoEl     = document.getElementById("modelInfo");
+const modelPill       = document.getElementById("modelPill");
+const wakeupBanner    = document.getElementById("wakeupBanner");
+const wakeupElapsedEl = document.getElementById("wakeupElapsed");
+const submitBtn       = document.getElementById("submitBtn");
+const resultCard      = document.getElementById("resultCard");
+const errorToast      = document.getElementById("errorToast");
+const errorMsgEl      = document.getElementById("errorMsg");
+const retryBtn        = document.getElementById("retryBtn");
 
 // ═══════════════════════════════════════════════════════════
 // 1. PARTICLE SYSTEM
@@ -198,21 +202,46 @@ function populateSelect(el, items, placeholder = "Selecione…") {
   });
 }
 
-function showError(msg) {
+function showError(msg, { showRetry = false } = {}) {
   errorMsgEl.textContent = msg;
+  retryBtn.hidden = !showRetry;
   errorToast.hidden = false;
   resultCard.hidden  = true;
 }
-function hideError() { errorToast.hidden = true; }
+function hideError() {
+  errorToast.hidden = true;
+  retryBtn.hidden = true;
+}
 
 function setLoading(active) {
   submitBtn.disabled = active;
   submitBtn.classList.toggle("loading", active);
 }
 
+function setPillState(state, text) {
+  modelPill.classList.remove("model-pill--waking", "model-pill--offline");
+  if (state === "waking") modelPill.classList.add("model-pill--waking");
+  if (state === "offline") modelPill.classList.add("model-pill--offline");
+  modelInfoEl.textContent = text;
+}
+
+function setFormReady(ready) {
+  mandanteEl.disabled  = !ready;
+  visitanteEl.disabled = !ready;
+  estadioEl.disabled   = !ready;
+  submitBtn.disabled   = !ready;
+}
+
 // ═══════════════════════════════════════════════════════════
-// 7. API INIT
+// 7. API INIT (com wake-up automático para HF Spaces)
 // ═══════════════════════════════════════════════════════════
+const WAKE_SHOW_DELAY_MS = 1500;
+const ATTEMPT_TIMEOUT_MS = 15000;
+const RETRY_DELAY_MS     = 3500;
+const MAX_WAKE_MS        = 90000;
+
+let isInitializing = false;
+
 function hojeISO() {
   const d = new Date();
   const off = d.getTimezoneOffset() * 60000;
@@ -224,48 +253,114 @@ function preencherEstadio() {
   estadioEl.value = padrao || "";
 }
 
-async function init() {
-  dataEl.value = hojeISO();
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const [healthRes, opcoesRes] = await Promise.all([
-      fetch(`${API_BASE_URL}/`),
-      fetch(`${API_BASE_URL}/opcoes`),
-    ]);
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-    if (!healthRes.ok || !opcoesRes.ok) {
-      throw new Error("Falha ao buscar dados da API.");
+async function init() {
+  if (isInitializing) return;
+  isInitializing = true;
+
+  dataEl.value = hojeISO();
+  hideError();
+  setFormReady(false);
+  setPillState("waking", "Conectando à API…");
+
+  const startedAt = Date.now();
+  let bannerShown = false;
+  let elapsedInterval = null;
+
+  const updateElapsed = () => {
+    const s = Math.max(1, Math.floor((Date.now() - startedAt) / 1000));
+    wakeupElapsedEl.textContent = `(${s}s)`;
+  };
+
+  const showWakeupBanner = () => {
+    if (bannerShown) return;
+    bannerShown = true;
+    wakeupBanner.hidden = false;
+    setPillState("waking", "Acordando servidor…");
+    updateElapsed();
+    elapsedInterval = setInterval(updateElapsed, 1000);
+  };
+
+  const clearWakeupUI = () => {
+    clearTimeout(showBannerTimer);
+    if (elapsedInterval) clearInterval(elapsedInterval);
+    wakeupBanner.hidden = true;
+    wakeupElapsedEl.textContent = "";
+  };
+
+  const showBannerTimer = setTimeout(showWakeupBanner, WAKE_SHOW_DELAY_MS);
+
+  try {
+    while (Date.now() - startedAt < MAX_WAKE_MS) {
+      try {
+        const [health, opcoes] = await Promise.all([
+          fetchJsonWithTimeout(`${API_BASE_URL}/`, ATTEMPT_TIMEOUT_MS),
+          fetchJsonWithTimeout(`${API_BASE_URL}/opcoes`, ATTEMPT_TIMEOUT_MS),
+        ]);
+
+        if (!Array.isArray(opcoes.clubes)) {
+          throw new Error("Resposta inválida da API.");
+        }
+
+        clearWakeupUI();
+
+        allTeams      = opcoes.clubes;
+        estadioPadrao = opcoes.estadio_padrao || {};
+
+        const m = health.modelo || {};
+        if (m.jogos_treino != null) {
+          setPillState(
+            "online",
+            `Modelo ${m.versao || ""} · ${m.jogos_treino.toLocaleString("pt-BR")} jogos`
+          );
+        } else {
+          setPillState("online", "Modelo conectado");
+        }
+
+        populateSelect(mandanteEl, allTeams, "Escolha o mandante…");
+        visitanteEl.innerHTML = `<option value="" disabled selected>Selecione o mandante primeiro</option>`;
+        populateSelect(estadioEl, opcoes.estadios, "Não informado");
+        estadioEl.options[0].disabled = false;   // estádio é opcional
+        estadioEl.value = "";
+        setFormReady(true);
+
+        // Busca métricas de performance (silencioso — não bloqueia o init)
+        fetchMetricas();
+        return;
+      } catch (err) {
+        console.warn("[init] Aguardando API acordar:", err.message);
+        showWakeupBanner();
+
+        const remaining = MAX_WAKE_MS - (Date.now() - startedAt);
+        if (remaining <= 0) break;
+        await sleep(Math.min(RETRY_DELAY_MS, remaining));
+      }
     }
 
-    const health = await healthRes.json();
-    const opcoes = await opcoesRes.json();
-
-    allTeams      = opcoes.clubes;
-    estadioPadrao = opcoes.estadio_padrao || {};
-
-    const m = health.modelo || {};
-    if (m.jogos_treino != null) {
-      modelInfoEl.textContent =
-        `Modelo ${m.versao || ""} · ${m.jogos_treino.toLocaleString("pt-BR")} jogos`;
-    } else {
-      modelInfoEl.textContent = "Modelo conectado";
-    }
-
-    populateSelect(mandanteEl, allTeams, "Escolha o mandante…");
-    visitanteEl.innerHTML = `<option value="" disabled selected>Selecione o mandante primeiro</option>`;
-    populateSelect(estadioEl, opcoes.estadios, "Não informado");
-    estadioEl.options[0].disabled = false;   // estádio é opcional
-    estadioEl.value = "";
-
-    // Busca métricas de performance (silencioso — não bloqueia o init)
-    fetchMetricas();
-
-  } catch (err) {
-    console.error("[init]", err);
-    modelInfoEl.textContent = "API offline";
-    const dot = document.querySelector(".pill-dot");
-    dot.style.background = "#f87171";
-    dot.style.boxShadow  = "0 0 6px #f87171";
-    showError("Não foi possível conectar à API. Verifique se o Space no Hugging Face está ativo.");
+    clearWakeupUI();
+    setPillState("offline", "API offline");
+    showError(
+      "Não foi possível conectar à API após várias tentativas. O Space no Hugging Face pode estar fora do ar.",
+      { showRetry: true }
+    );
+  } finally {
+    clearWakeupUI();
+    isInitializing = false;
   }
 }
 
@@ -440,4 +535,5 @@ function renderResult(res, jogo) {
 }
 
 // ─── Bootstrap ────────────────────────────────────────────
+retryBtn.addEventListener("click", () => { init(); });
 init();
