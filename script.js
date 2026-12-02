@@ -31,6 +31,159 @@ const resultCard      = document.getElementById("resultCard");
 const errorToast      = document.getElementById("errorToast");
 const errorMsgEl      = document.getElementById("errorMsg");
 const retryBtn        = document.getElementById("retryBtn");
+const langToggle      = document.getElementById("langToggle");
+
+// ═══════════════════════════════════════════════════════════
+// 0. I18N (PT-BR / EN)
+// ═══════════════════════════════════════════════════════════
+const LANG_STORAGE_KEY = "preditor_lang";
+
+const I18N = {
+  pt: {
+    htmlLang: "pt-BR",
+    locale: "pt-BR",
+    pageTitle: "Preditor Brasileirão ⚽",
+    metaDesc: "Estimador de público pagante para partidas do Campeonato Brasileiro Série A, powered por Machine Learning.",
+    brandTitle: "Preditor Brasileirão",
+    brandSub: "Série A — Estimador por ML",
+    langToggleAria: "Switch language to English",
+    heroTitle: 'Estime o jogo antes de <span class="highlight">ele acontecer</span>',
+    heroSub: "Insira os dados da partida e o modelo prevê o público pagante, considerando a fase dos times no campeonato.",
+    wakeupTitle: "Acordando o servidor…",
+    wakeupSub: "O backend hiberna quando fica sem uso. Isso costuma levar de 15 a 45 segundos — a página carrega sozinha assim que ele ficar pronto.",
+    pillConnecting: "Conectando à API…",
+    pillWaking: "Acordando servidor…",
+    pillConnected: "Modelo conectado",
+    pillModelInfo: (versao, jogos) => `Modelo ${versao} · ${jogos} jogos`,
+    pillOffline: "API offline",
+    formAria: "Formulário de predição",
+    formTitle: "Dados da Partida",
+    labelHome: "🏠 Time Mandante",
+    labelAway: "✈️ Time Visitante",
+    labelDate: "📅 Data do Jogo",
+    labelTime: "🕐 Horário",
+    labelStadium: "🏟️ Estádio",
+    labelRound: "🔢 Rodada (opcional)",
+    roundPlaceholder: "Automática",
+    submitBtn: "🔮 Calcular Estimativa",
+    loadingTeams: "Carregando times…",
+    chooseHome: "Escolha o mandante…",
+    selectHomeFirst: "Selecione o mandante primeiro",
+    chooseAway: "Escolha o visitante…",
+    loadingStadiums: "Carregando estádios…",
+    stadiumNotInformed: "Não informado",
+    resultAria: "Resultado da predição",
+    resultTitle: "Estimativa do Jogo",
+    metricAttendanceLabel: "Público Estimado",
+    metricAttendanceUnit: "pagantes",
+    metricRangeLabel: "Faixa Típica",
+    metricRangeUnit: "metade dos jogos cai nessa faixa",
+    atTime: "às",
+    roundLabel: "Rodada",
+    retryBtn: "Tentar novamente",
+    perfAria: "Performance do modelo",
+    perfTitle: "Performance do Modelo",
+    perfBadge: "Jogos não vistos",
+    perfDesc: "Medido em jogos que o modelo não tinha visto no treino.",
+    perfExplainer: 'Modelo v2: média de dois modelos <strong>CatBoost</strong> que usam a situação dos times na tabela, a forma recente, o estádio e o histórico de público. O <strong>erro médio</strong> é quantos pagantes a previsão erra, em média, por jogo; o <strong>erro típico</strong> é o erro percentual de um jogo comum; o <strong>R²</strong> indica quanto da variação de público o modelo explica (mais perto de 1 é melhor).',
+    perfModelLabel: (jogos) => `👥 Público Pagante · ${jogos} jogos testados`,
+    perfMeanErrLabel: "Erro médio",
+    perfMeanErrUnit: "pagantes por jogo",
+    perfTypicalErrLabel: "Erro típico",
+    perfTypicalErrUnit: "metade dos jogos erra menos que isso",
+    footerLine1: "Preditor Brasileirão · Modelo treinado com dados históricos do Brasileirão Série A",
+    footerLine2: 'Desenvolvido com ❤️ · <a href="https://huggingface.co" target="_blank" rel="noopener">API no Hugging Face Spaces</a>',
+    errOffline: "Não foi possível conectar à API após várias tentativas. O Space no Hugging Face pode estar fora do ar.",
+    errMissingFields: "Preencha mandante, visitante e data antes de calcular.",
+    errSameTeam: "O time mandante e visitante não podem ser iguais.",
+    errInvalidRound: "A rodada deve ser um número de 1 a 38 (ou deixe em branco).",
+    errApiStatus: (status) => `Erro ${status} da API.`,
+    errCalc: (msg) => `Erro ao calcular: ${msg}`,
+  },
+  en: {
+    htmlLang: "en",
+    locale: "en-US",
+    pageTitle: "Brasileirão Predictor ⚽",
+    metaDesc: "Paid attendance predictor for Brasileirão Série A football matches, powered by Machine Learning.",
+    brandTitle: "Brasileirão Predictor",
+    brandSub: "Série A — ML Estimator",
+    langToggleAria: "Mudar idioma para Português",
+    heroTitle: 'Predict the match before <span class="highlight">kick-off</span>',
+    heroSub: "Enter the match details and the model predicts paid attendance, taking into account both teams' current form in the league.",
+    wakeupTitle: "Waking up server…",
+    wakeupSub: "The backend sleeps when idle. This usually takes 15 to 45 seconds — the page will load automatically as soon as it's ready.",
+    pillConnecting: "Connecting to API…",
+    pillWaking: "Waking up server…",
+    pillConnected: "Model connected",
+    pillModelInfo: (versao, jogos) => `Model ${versao} · ${jogos} matches`,
+    pillOffline: "API offline",
+    formAria: "Prediction form",
+    formTitle: "Match Details",
+    labelHome: "🏠 Home Team",
+    labelAway: "✈️ Away Team",
+    labelDate: "📅 Match Date",
+    labelTime: "🕐 Kick-off Time",
+    labelStadium: "🏟️ Stadium",
+    labelRound: "🔢 Matchday (optional)",
+    roundPlaceholder: "Auto",
+    submitBtn: "🔮 Predict Attendance",
+    loadingTeams: "Loading teams…",
+    chooseHome: "Choose home team…",
+    selectHomeFirst: "Select home team first",
+    chooseAway: "Choose away team…",
+    loadingStadiums: "Loading stadiums…",
+    stadiumNotInformed: "Not specified",
+    resultAria: "Prediction result",
+    resultTitle: "Match Estimate",
+    metricAttendanceLabel: "Predicted Attendance",
+    metricAttendanceUnit: "paid spectators",
+    metricRangeLabel: "Typical Range",
+    metricRangeUnit: "half of matches fall within this range",
+    atTime: "at",
+    roundLabel: "Matchday",
+    retryBtn: "Try again",
+    perfAria: "Model performance",
+    perfTitle: "Model Performance",
+    perfBadge: "Unseen matches",
+    perfDesc: "Measured on matches the model had never seen during training.",
+    perfExplainer: 'Model v2: average of two <strong>CatBoost</strong> models using league table standings, recent form, stadium, and attendance history. <strong>Mean error</strong> is how many spectators the prediction misses by on average per match; <strong>typical error</strong> is the percentage error of a typical match; <strong>R²</strong> indicates how much attendance variance the model explains (closer to 1 is better).',
+    perfModelLabel: (jogos) => `👥 Paid Attendance · ${jogos} matches tested`,
+    perfMeanErrLabel: "Mean error",
+    perfMeanErrUnit: "spectators per match",
+    perfTypicalErrLabel: "Typical error",
+    perfTypicalErrUnit: "half of matches have less error than this",
+    footerLine1: "Brasileirão Predictor · Model trained on historical Brasileirão Série A data",
+    footerLine2: 'Built with ❤️ · <a href="https://huggingface.co" target="_blank" rel="noopener">API on Hugging Face Spaces</a>',
+    errOffline: "Could not connect to the API after multiple attempts. The Hugging Face Space may be unavailable.",
+    errMissingFields: "Please fill in home team, away team, and date before predicting.",
+    errSameTeam: "Home and away teams cannot be the same.",
+    errInvalidRound: "Matchday must be a number from 1 to 38 (or leave blank).",
+    errApiStatus: (status) => `API error ${status}.`,
+    errCalc: (msg) => `Prediction error: ${msg}`,
+  },
+};
+
+function detectInitialLang() {
+  const param = new URLSearchParams(window.location.search).get("lang");
+  if (param === "en" || param === "pt") return param;
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === "en" || saved === "pt") return saved;
+  } catch (_) {}
+  return "pt";
+}
+
+let currentLang = detectInitialLang();
+let apiStatus = "connecting"; // "connecting" | "waking" | "online" | "offline"
+let lastHealth = null;
+let lastMetricas = null;
+let lastResult = null;
+let lastErrorState = null;
+
+function t(key, ...args) {
+  const val = I18N[currentLang][key];
+  return typeof val === "function" ? val(...args) : val;
+}
 
 // ═══════════════════════════════════════════════════════════
 // 1. PARTICLE SYSTEM
@@ -189,7 +342,24 @@ function burstConfetti(count = 60) {
 // 6. UTILITIES
 // ═══════════════════════════════════════════════════════════
 function fmtInt(n) {
-  return new Intl.NumberFormat("pt-BR").format(Math.round(n));
+  return new Intl.NumberFormat(t("locale")).format(Math.round(n));
+}
+
+function fmtDec(n, digits = 1) {
+  return new Intl.NumberFormat(t("locale"), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n);
+}
+
+function formatMatchDate(isoDate) {
+  if (currentLang === "en") {
+    return new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(`${isoDate}T00:00:00Z`));
+  }
+  return isoDate.split("-").reverse().join("/");
 }
 
 function populateSelect(el, items, placeholder = "Selecione…") {
@@ -202,13 +372,15 @@ function populateSelect(el, items, placeholder = "Selecione…") {
   });
 }
 
-function showError(msg, { showRetry = false } = {}) {
+function showError(msg, { showRetry = false, errorKey = null, errorArgs = [] } = {}) {
+  lastErrorState = errorKey ? { errorKey, errorArgs, showRetry } : null;
   errorMsgEl.textContent = msg;
   retryBtn.hidden = !showRetry;
   errorToast.hidden = false;
   resultCard.hidden  = true;
 }
 function hideError() {
+  lastErrorState = null;
   errorToast.hidden = true;
   retryBtn.hidden = true;
 }
@@ -225,11 +397,97 @@ function setPillState(state, text) {
   modelInfoEl.textContent = text;
 }
 
+function refreshPill() {
+  if (apiStatus === "connecting") {
+    setPillState("waking", t("pillConnecting"));
+  } else if (apiStatus === "waking") {
+    setPillState("waking", t("pillWaking"));
+  } else if (apiStatus === "offline") {
+    setPillState("offline", t("pillOffline"));
+  } else if (apiStatus === "online") {
+    const m = (lastHealth && lastHealth.modelo) || {};
+    if (m.jogos_treino != null) {
+      setPillState("online", t("pillModelInfo", m.versao || "", fmtInt(m.jogos_treino)));
+    } else {
+      setPillState("online", t("pillConnected"));
+    }
+  }
+}
+
 function setFormReady(ready) {
   mandanteEl.disabled  = !ready;
   visitanteEl.disabled = !ready;
   estadioEl.disabled   = !ready;
   submitBtn.disabled   = !ready;
+}
+
+function updateSelectPlaceholder(el, text) {
+  if (el.options.length > 0 && el.options[0].value === "") {
+    el.options[0].textContent = text;
+  }
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === "en" ? "en" : "pt";
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+  } catch (_) {}
+
+  document.documentElement.lang = t("htmlLang");
+  document.title = t("pageTitle");
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute("content", t("metaDesc"));
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (I18N[currentLang][key] != null) el.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (I18N[currentLang][key] != null) el.innerHTML = t(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (I18N[currentLang][key] != null) el.placeholder = t(key);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const key = el.dataset.i18nAria;
+    if (I18N[currentLang][key] != null) el.setAttribute("aria-label", t(key));
+  });
+
+  if (langToggle) {
+    langToggle.setAttribute("aria-label", t("langToggleAria"));
+    langToggle.querySelectorAll("[data-lang-opt]").forEach((opt) => {
+      opt.classList.toggle("is-active", opt.dataset.langOpt === currentLang);
+    });
+  }
+
+  refreshPill();
+
+  if (allTeams.length) {
+    updateSelectPlaceholder(mandanteEl, t("chooseHome"));
+    updateSelectPlaceholder(
+      visitanteEl,
+      mandanteEl.value ? t("chooseAway") : t("selectHomeFirst")
+    );
+    updateSelectPlaceholder(estadioEl, t("stadiumNotInformed"));
+  } else {
+    updateSelectPlaceholder(mandanteEl, t("loadingTeams"));
+    updateSelectPlaceholder(visitanteEl, t("selectHomeFirst"));
+    updateSelectPlaceholder(estadioEl, t("loadingStadiums"));
+  }
+
+  if (lastMetricas) {
+    renderMetricas(lastMetricas, { animate: false });
+  }
+
+  if (lastResult && !resultCard.hidden) {
+    renderResult(lastResult.res, lastResult.jogo, { animate: false });
+  }
+
+  if (!errorToast.hidden && lastErrorState) {
+    errorMsgEl.textContent = t(lastErrorState.errorKey, ...lastErrorState.errorArgs);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -276,7 +534,8 @@ async function init() {
   dataEl.value = hojeISO();
   hideError();
   setFormReady(false);
-  setPillState("waking", "Conectando à API…");
+  apiStatus = "connecting";
+  refreshPill();
 
   const startedAt = Date.now();
   let bannerShown = false;
@@ -291,7 +550,8 @@ async function init() {
     if (bannerShown) return;
     bannerShown = true;
     wakeupBanner.hidden = false;
-    setPillState("waking", "Acordando servidor…");
+    apiStatus = "waking";
+    refreshPill();
     updateElapsed();
     elapsedInterval = setInterval(updateElapsed, 1000);
   };
@@ -321,20 +581,13 @@ async function init() {
 
         allTeams      = opcoes.clubes;
         estadioPadrao = opcoes.estadio_padrao || {};
+        lastHealth    = health;
+        apiStatus     = "online";
+        refreshPill();
 
-        const m = health.modelo || {};
-        if (m.jogos_treino != null) {
-          setPillState(
-            "online",
-            `Modelo ${m.versao || ""} · ${m.jogos_treino.toLocaleString("pt-BR")} jogos`
-          );
-        } else {
-          setPillState("online", "Modelo conectado");
-        }
-
-        populateSelect(mandanteEl, allTeams, "Escolha o mandante…");
-        visitanteEl.innerHTML = `<option value="" disabled selected>Selecione o mandante primeiro</option>`;
-        populateSelect(estadioEl, opcoes.estadios, "Não informado");
+        populateSelect(mandanteEl, allTeams, t("chooseHome"));
+        visitanteEl.innerHTML = `<option value="" disabled selected>${t("selectHomeFirst")}</option>`;
+        populateSelect(estadioEl, opcoes.estadios, t("stadiumNotInformed"));
         estadioEl.options[0].disabled = false;   // estádio é opcional
         estadioEl.value = "";
         setFormReady(true);
@@ -353,11 +606,9 @@ async function init() {
     }
 
     clearWakeupUI();
-    setPillState("offline", "API offline");
-    showError(
-      "Não foi possível conectar à API após várias tentativas. O Space no Hugging Face pode estar fora do ar.",
-      { showRetry: true }
-    );
+    apiStatus = "offline";
+    refreshPill();
+    showError(t("errOffline"), { showRetry: true, errorKey: "errOffline" });
   } finally {
     clearWakeupUI();
     isInitializing = false;
@@ -378,7 +629,8 @@ async function fetchMetricas() {
   }
 }
 
-function renderMetricas(data) {
+function renderMetricas(data, { animate = true } = {}) {
+  lastMetricas = data;
   const perfCard = document.getElementById("perfCard");
   const grid     = document.getElementById("perfGrid");
   const testes   = Object.values(data.testes);
@@ -397,21 +649,21 @@ function renderMetricas(data) {
   item.className = "perf-item";
   item.style.gridColumn = "1 / -1";
   item.innerHTML = `
-    <div class="perf-model-label">👥 Público Pagante · ${fmtInt(jogos)} jogos testados</div>
+    <div class="perf-model-label">${t("perfModelLabel", fmtInt(jogos))}</div>
     <div class="perf-row">
       <div class="perf-stat">
-        <span class="perf-stat-label">Erro médio</span>
+        <span class="perf-stat-label">${t("perfMeanErrLabel")}</span>
         <span class="perf-stat-value">${fmtInt(mae)}</span>
-        <span class="perf-stat-unit">pagantes por jogo</span>
+        <span class="perf-stat-unit">${t("perfMeanErrUnit")}</span>
       </div>
       <div class="perf-stat">
-        <span class="perf-stat-label">Erro típico</span>
-        <span class="perf-stat-value">${erroPct.toFixed(1).replace(".", ",")}%</span>
-        <span class="perf-stat-unit">metade dos jogos erra menos que isso</span>
+        <span class="perf-stat-label">${t("perfTypicalErrLabel")}</span>
+        <span class="perf-stat-value">${fmtDec(erroPct, 1)}%</span>
+        <span class="perf-stat-unit">${t("perfTypicalErrUnit")}</span>
       </div>
       <div class="perf-stat">
         <span class="perf-stat-label">R²</span>
-        <span class="perf-stat-value">${r2.toFixed(2).replace(".", ",")}</span>
+        <span class="perf-stat-value">${fmtDec(r2, 2)}</span>
         <div class="perf-bar-wrap"><div class="perf-bar perf-bar-green" data-w="${Math.max(0, r2 * 100).toFixed(1)}"></div></div>
       </div>
     </div>`;
@@ -420,9 +672,13 @@ function renderMetricas(data) {
   perfCard.hidden = false;
 
   // Anima barras de R² (com pequeno delay para o CSS transition funcionar)
-  setTimeout(() => {
+  if (animate) {
+    setTimeout(() => {
+      grid.querySelectorAll(".perf-bar").forEach((b) => { b.style.width = `${b.dataset.w}%`; });
+    }, 120);
+  } else {
     grid.querySelectorAll(".perf-bar").forEach((b) => { b.style.width = `${b.dataset.w}%`; });
-  }, 120);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -432,7 +688,7 @@ mandanteEl.addEventListener("change", () => {
   const mandante  = mandanteEl.value;
   const anterior  = visitanteEl.value;
   const filtrados = allTeams.filter((t) => t !== mandante);
-  populateSelect(visitanteEl, filtrados, "Escolha o visitante…");
+  populateSelect(visitanteEl, filtrados, t("chooseAway"));
   if (anterior && anterior !== mandante) visitanteEl.value = anterior;
   preencherEstadio();
   resultCard.hidden = true;
@@ -452,15 +708,15 @@ document.getElementById("predictionForm").addEventListener("submit", async (e) =
   const rodada    = rodadaTxt ? parseInt(rodadaTxt, 10) : null;
 
   if (!mandante || !visitante || !data) {
-    showError("Preencha mandante, visitante e data antes de calcular.");
+    showError(t("errMissingFields"), { errorKey: "errMissingFields" });
     return;
   }
   if (mandante === visitante) {
-    showError("O time mandante e visitante não podem ser iguais.");
+    showError(t("errSameTeam"), { errorKey: "errSameTeam" });
     return;
   }
   if (rodada !== null && (isNaN(rodada) || rodada < 1 || rodada > 38)) {
-    showError("A rodada deve ser um número de 1 a 38 (ou deixe em branco).");
+    showError(t("errInvalidRound"), { errorKey: "errInvalidRound" });
     return;
   }
 
@@ -479,7 +735,7 @@ document.getElementById("predictionForm").addEventListener("submit", async (e) =
       const detail  = Array.isArray(errData.detail)
         ? errData.detail.map((d) => d.msg).join("; ")
         : errData.detail;
-      throw new Error(detail || `Erro ${response.status} da API.`);
+      throw new Error(detail || t("errApiStatus", response.status));
     }
 
     const resultado = await response.json();
@@ -487,7 +743,7 @@ document.getElementById("predictionForm").addEventListener("submit", async (e) =
 
   } catch (err) {
     console.error("[prever]", err);
-    showError(`Erro ao calcular: ${err.message}`);
+    showError(t("errCalc", err.message), { errorKey: "errCalc", errorArgs: [err.message] });
   } finally {
     setLoading(false);
   }
@@ -496,21 +752,29 @@ document.getElementById("predictionForm").addEventListener("submit", async (e) =
 // ═══════════════════════════════════════════════════════════
 // 10. RENDER RESULT — with all effects
 // ═══════════════════════════════════════════════════════════
-function renderResult(res, jogo) {
+function renderResult(res, jogo, { animate = true } = {}) {
+  lastResult = { res, jogo };
+
   // Cabeçalho (só com o que o usuário informou)
   document.getElementById("matchTitle").textContent = `${jogo.mandante} × ${jogo.visitante}`;
-  const dataBR = jogo.data.split("-").reverse().join("/");
-  const partes = [dataBR + (jogo.hora ? ` às ${jogo.hora}` : "")];
+  const dataFmt = formatMatchDate(jogo.data);
+  const partes = [dataFmt + (jogo.hora ? ` ${t("atTime")} ${jogo.hora}` : "")];
   if (jogo.estadio) partes.push(jogo.estadio);
-  if (jogo.rodada != null) partes.push(`Rodada ${jogo.rodada}`);
+  if (jogo.rodada != null) partes.push(`${t("roundLabel")} ${jogo.rodada}`);
   document.getElementById("matchMeta").textContent = partes.join(" — ");
 
-  // Métricas — placeholders antes da animação
+  // Métricas
   const publEl  = document.getElementById("metricPublico");
   const faixaEl = document.getElementById("metricFaixa");
-  publEl.textContent = "0";
   const [faixaMin, faixaMax] = res.faixa_tipica;
   faixaEl.textContent = `${fmtInt(faixaMin)} – ${fmtInt(faixaMax)}`;
+
+  if (!animate) {
+    publEl.textContent = fmtInt(res.publico_previsto);
+    return;
+  }
+
+  publEl.textContent = "0";
 
   // Mostra card com animação
   resultCard.hidden = false;
@@ -535,5 +799,11 @@ function renderResult(res, jogo) {
 }
 
 // ─── Bootstrap ────────────────────────────────────────────
+if (langToggle) {
+  langToggle.addEventListener("click", () => {
+    applyLanguage(currentLang === "pt" ? "en" : "pt");
+  });
+}
 retryBtn.addEventListener("click", () => { init(); });
+applyLanguage(currentLang);
 init();

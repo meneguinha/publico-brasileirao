@@ -24,13 +24,20 @@
       <div class="brand">
         <div class="brand-badge">⚽</div>
         <div class="brand-text">
-          <span class="brand-title">Preditor Brasileirão</span>
-          <span class="brand-sub">Série A — Estimador por ML</span>
+          <span class="brand-title" data-i18n="brandTitle">Preditor Brasileirão</span>
+          <span class="brand-sub" data-i18n="brandSub">Série A — Estimador por ML</span>
         </div>
       </div>
-      <div class="model-pill" id="modelPill">
-        <span class="pill-dot"></span>
-        <span id="modelInfo">Conectando à API…</span>
+      <div class="header-actions">
+        <div class="model-pill" id="modelPill">
+          <span class="pill-dot"></span>
+          <span id="modelInfo">Conectando à API…</span>
+        </div>
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language to English">
+          <span class="lang-opt is-active" data-lang-opt="pt">PT</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-opt" data-lang-opt="en">EN</span>
+        </button>
       </div>
     </div>
   </header>
@@ -38,8 +45,8 @@
   <!-- ░░ HERO ░░ -->
   <section class="hero">
     <div class="hero-content">
-      <h1 class="hero-title">Estime o jogo antes de <span class="highlight">ele acontecer</span></h1>
-      <p class="hero-sub">Insira os dados da partida e o modelo prevê o público pagante, considerando a fase dos times no campeonato.</p>
+      <h1 class="hero-title" data-i18n-html="heroTitle">Estime o jogo antes de <span class="highlight">ele acontecer</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">Insira os dados da partida e o modelo prevê o público pagante, considerando a fase dos times no campeonato.</p>
     </div>
     <div class="hero-decoration" aria-hidden="true">
       <div class="deco-circle deco-1"></div>
@@ -55,16 +62,16 @@
     <div class="wakeup-banner" id="wakeupBanner" role="status" aria-live="polite" hidden>
       <span class="wakeup-spinner" aria-hidden="true"></span>
       <div class="wakeup-text">
-        <strong class="wakeup-title">Acordando o servidor… <span id="wakeupElapsed"></span></strong>
-        <span class="wakeup-sub">O backend hiberna quando fica sem uso. Isso costuma levar de 15 a 45 segundos — a página carrega sozinha assim que ele ficar pronto.</span>
+        <strong class="wakeup-title"><span data-i18n="wakeupTitle">Acordando o servidor…</span> <span id="wakeupElapsed"></span></strong>
+        <span class="wakeup-sub" data-i18n="wakeupSub">O backend hiberna quando fica sem uso. Isso costuma levar de 15 a 45 segundos — a página carrega sozinha assim que ele ficar pronto.</span>
       </div>
     </div>
 
     <!-- ── CARD DO FORMULÁRIO ────────────────────────────────── -->
-    <section class="card form-card" aria-label="Formulário de predição">
+    <section class="card form-card" aria-label="Formulário de predição" data-i18n-aria="formAria">
       <div class="card-header">
         <span class="card-icon">🎯</span>
-        <h2 class="card-title">Dados da Partida</h2>
+        <h2 class="card-title" data-i18n="formTitle">Dados da Partida</h2>
       </div>
 
       <form id="predictionForm" novalidate>
@@ -72,7 +79,7 @@
         <!-- Times -->
         <div class="form-row two-cols">
           <div class="form-group">
-            <label for="mandante" class="form-label">🏠 Time Mandante</label>
+            <label for="mandante" class="form-label" data-i18n="labelHome">🏠 Time Mandante</label>
             <div class="select-wrapper">
               <select id="mandante" name="mandante" required>
                 <option value="" disabled selected>Carregando times…</option>
@@ -82,7 +89,7 @@
           </div>
 
           <div class="form-group">
-            <label for="visitante" class="form-label">✈️ Time Visitante</label>
+            <label for="visitante" class="form-label" data-i18n="labelAway">✈️ Time Visitante</label>
             <div class="select-wrapper">
               <select id="visitante" name="visitante" required>
                 <option value="" disabled selected>Selecione o mandante primeiro</option>
@@ -95,12 +102,12 @@
         <!-- Data / Horário -->
         <div class="form-row two-cols">
           <div class="form-group">
-            <label for="data" class="form-label">📅 Data do Jogo</label>
+            <label for="data" class="form-label" data-i18n="labelDate">📅 Data do Jogo</label>
             <input type="date" id="data" name="data" class="form-input" style="color-scheme: dark" required />
           </div>
 
           <div class="form-group">
-            <label for="hora" class="form-label">🕐 Horário</label>
+            <label for="hora" class="form-label" data-i18n="labelTime">🕐 Horário</label>
             <input type="time" id="hora" name="hora" value="16:00" class="form-input" style="color-scheme: dark" />
           </div>
         </div>
@@ -108,7 +115,7 @@
         <!-- Estádio / Rodada -->
         <div class="form-row two-cols">
           <div class="form-group">
-            <label for="estadio" class="form-label">🏟️ Estádio</label>
+            <label for="estadio" class="form-label" data-i18n="labelStadium">🏟️ Estádio</label>
             <div class="select-wrapper">
               <select id="estadio" name="estadio">
                 <option value="">Carregando estádios…</option>
@@ -118,14 +125,14 @@
           </div>
 
           <div class="form-group">
-            <label for="rodada" class="form-label">🔢 Rodada (opcional)</label>
-            <input type="number" id="rodada" name="rodada" min="1" max="38" placeholder="Automática" class="form-input" />
+            <label for="rodada" class="form-label" data-i18n="labelRound">🔢 Rodada (opcional)</label>
+            <input type="number" id="rodada" name="rodada" min="1" max="38" placeholder="Automática" data-i18n-placeholder="roundPlaceholder" class="form-input" />
           </div>
         </div>
 
         <!-- Botão -->
         <button type="submit" id="submitBtn" class="btn-primary" onclick="rippleEffect(event)">
-          <span class="btn-label">🔮 Calcular Estimativa</span>
+          <span class="btn-label" data-i18n="submitBtn">🔮 Calcular Estimativa</span>
           <span class="btn-loader" aria-hidden="true"></span>
           <span class="btn-shimmer" aria-hidden="true"></span>
         </button>
@@ -134,12 +141,12 @@
     </section>
 
     <!-- ── CARD DE RESULTADO ──────────────────────────────────── -->
-    <section class="card result-card" id="resultCard" aria-live="polite" aria-label="Resultado da predição" hidden>
+    <section class="card result-card" id="resultCard" aria-live="polite" aria-label="Resultado da predição" data-i18n-aria="resultAria" hidden>
 
       <!-- Cabeçalho do resultado -->
       <div class="card-header">
         <span class="card-icon">📊</span>
-        <h2 class="card-title">Estimativa do Jogo</h2>
+        <h2 class="card-title" data-i18n="resultTitle">Estimativa do Jogo</h2>
       </div>
 
       <div class="match-title" id="matchTitle"><!-- preenchido via JS --></div>
@@ -149,15 +156,15 @@
       <div class="metrics-grid">
         <div class="metric-card metric-green" data-tilt>
           <div class="metric-icon">👥</div>
-          <div class="metric-label">Público Estimado</div>
+          <div class="metric-label" data-i18n="metricAttendanceLabel">Público Estimado</div>
           <div class="metric-value" id="metricPublico" data-raw="0">—</div>
-          <div class="metric-unit">pagantes</div>
+          <div class="metric-unit" data-i18n="metricAttendanceUnit">pagantes</div>
         </div>
         <div class="metric-card metric-yellow" data-tilt>
           <div class="metric-icon">📏</div>
-          <div class="metric-label">Faixa Típica</div>
+          <div class="metric-label" data-i18n="metricRangeLabel">Faixa Típica</div>
           <div class="metric-value" id="metricFaixa">—</div>
-          <div class="metric-unit">metade dos jogos cai nessa faixa</div>
+          <div class="metric-unit" data-i18n="metricRangeUnit">metade dos jogos cai nessa faixa</div>
         </div>
       </div>
 
@@ -167,18 +174,18 @@
     <div class="error-toast" id="errorToast" role="alert" hidden>
       <span class="error-icon">⚠️</span>
       <span id="errorMsg">Erro ao conectar com a API.</span>
-      <button type="button" class="retry-btn" id="retryBtn" hidden>Tentar novamente</button>
+      <button type="button" class="retry-btn" id="retryBtn" data-i18n="retryBtn" hidden>Tentar novamente</button>
     </div>
 
     <!-- ── CARD DE MÉTRICAS DO MODELO ────────────────────────────── -->
-    <section class="card perf-card" id="perfCard" hidden aria-label="Performance do modelo">
+    <section class="card perf-card" id="perfCard" hidden aria-label="Performance do modelo" data-i18n-aria="perfAria">
       <div class="card-header">
         <span class="card-icon">📐</span>
-        <h2 class="card-title">Performance do Modelo</h2>
-        <span class="perf-badge">Jogos não vistos</span>
+        <h2 class="card-title" data-i18n="perfTitle">Performance do Modelo</h2>
+        <span class="perf-badge" data-i18n="perfBadge">Jogos não vistos</span>
       </div>
-      <p class="perf-desc">Medido em jogos que o modelo não tinha visto no treino.</p>
-      <div class="perf-explainer">
+      <p class="perf-desc" data-i18n="perfDesc">Medido em jogos que o modelo não tinha visto no treino.</p>
+      <div class="perf-explainer" data-i18n-html="perfExplainer">
         Modelo v2: média de dois modelos <strong>CatBoost</strong> que usam a situação dos times na tabela, a forma recente, o estádio e o histórico de público. O <strong>erro médio</strong> é quantos pagantes a previsão erra, em média, por jogo; o <strong>erro típico</strong> é o erro percentual de um jogo comum; o <strong>R²</strong> indica quanto da variação de público o modelo explica (mais perto de 1 é melhor).
       </div>
 
@@ -189,8 +196,8 @@
 
   <!-- ░░ FOOTER ░░ -->
   <footer class="site-footer">
-    <p>Preditor Brasileirão · Modelo treinado com dados históricos do Brasileirão Série A</p>
-    <p>Desenvolvido com ❤️ · <a href="https://huggingface.co" target="_blank" rel="noopener">API no Hugging Face Spaces</a></p>
+    <p data-i18n="footerLine1">Preditor Brasileirão · Modelo treinado com dados históricos do Brasileirão Série A</p>
+    <p data-i18n-html="footerLine2">Desenvolvido com ❤️ · <a href="https://huggingface.co" target="_blank" rel="noopener">API no Hugging Face Spaces</a></p>
   </footer>
 
   <script src="script.js"></script>

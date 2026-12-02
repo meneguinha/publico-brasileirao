@@ -150,6 +150,48 @@ body {
   text-transform: uppercase;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.lang-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(253, 185, 19, 0.45);
+}
+
+.lang-toggle:focus-visible {
+  outline: 2px solid var(--amarelo);
+  outline-offset: 2px;
+}
+
+.lang-opt.is-active {
+  color: var(--amarelo);
+}
+
+.lang-sep {
+  opacity: 0.4;
+}
+
 .model-pill {
   display: flex;
   align-items: center;
@@ -955,7 +997,7 @@ select option { background: #0d1f4a; color: var(--text-primary); }
   .historical-grid { grid-template-columns: 1fr; }
   .hero { padding: 3rem 1.25rem 2rem; }
   .header-inner { flex-wrap: wrap; }
-  .model-pill { font-size: 0.65rem; }
+  .model-pill, .lang-toggle { font-size: 0.65rem; }
 }
 
 @media (max-width: 400px) {
